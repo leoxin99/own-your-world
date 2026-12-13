@@ -1,15 +1,12 @@
 // Real WebGL2 interaction in an offline page, including switches between
 // three scene graphs and continued navigation after a lost context.
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './engine.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 await mkdir('test-results', { recursive: true })
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader']
-})
+const browser = await launchBrowser()
 const page = await browser.newPage({
   offline: true,
   reducedMotion: 'reduce',
@@ -36,7 +33,20 @@ async function frame(name) {
   return data
 }
 async function start(hero) {
-  if (hero !== 'room') await click('[data-world=' + hero + ']')
+  if (hero !== 'room') {
+    const canvas = await loc('.model-view canvas').elementHandle()
+    await click('[data-world=' + hero + ']')
+    const flags = await canvas.evaluate((element) => {
+      const gl = element.getContext('webgl2')
+      return [gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL), gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL)]
+    })
+    await canvas.dispose()
+    assert.deepEqual(
+      flags,
+      [false, false],
+      'The shared context must accept 3D texture uploads in the next model'
+    )
+  }
   assert.equal(await loc('#site').getAttribute('data-hero'), hero)
   assert.equal(await loc('canvas').count(), 0)
   await click('[data-cam=enable]')

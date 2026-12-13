@@ -1,16 +1,13 @@
 // End-to-end checks for the three portfolios, including the actual offline
 // HTML downloaded by a student with a bilingual project from an older version.
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './engine.mjs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { build } from '../scripts/build.mjs'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader']
-})
+const browser = await launchBrowser()
 await mkdir('test-results', { recursive: true })
 const demo = await readFile('index.html', 'utf8')
 const url = 'https://oyw.test/'
@@ -318,8 +315,68 @@ async function edge() {
   await close()
   console.log('✓ 30 works, paged orbits, keyboard wrap, no items and no demo residue')
 }
+async function insideLabels() {
+  const { page, loc, close } = await open({ isMobile: true, hasTouch: true })
+  const sizes = [
+    [320, 568],
+    [360, 740],
+    [375, 812],
+    [390, 844],
+    [414, 896],
+    [430, 932],
+    [600, 880],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+    [568, 320],
+    [667, 375],
+    [740, 360],
+    [844, 390],
+    [896, 414],
+    [920, 550],
+    [1024, 760],
+    [1344, 840],
+    [1580, 740]
+  ]
+  for (const lang of ['zh', 'en']) {
+    await page.goto(url + '?world=room&lang=' + lang + '#inside')
+    await loc('#walk[open]').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height })
+      const errors = await page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const walk = document.querySelector('#walk')
+        const nodes = walk.querySelectorAll(
+          '.walk-places button,.walk-close,[data-pin] span,[data-pin] i,.space-tools button:not([hidden])'
+        )
+        const boxes = Array.from(nodes)
+          .filter((n) => n.getClientRects().length)
+          .map((n) => ({
+            label: n.textContent || n.dataset.cam || n.parentNode.dataset.pin,
+            rect: n.getBoundingClientRect()
+          }))
+        const errors = []
+        if (walk.scrollWidth > innerWidth + 1) errors.push('horizontal scroll')
+        for (const [i, { label, rect: a }] of boxes.entries()) {
+          if (a.x < -0.1 || a.right > innerWidth + 0.1 || a.top < -0.1 || a.bottom > innerHeight + 0.1)
+            errors.push(label + ' outside the screen')
+          for (const { label: second, rect: b } of boxes.slice(i + 1)) {
+            if (a.left + 1 < b.right && b.left + 1 < a.right && a.top + 1 < b.bottom && b.top + 1 < a.bottom)
+              errors.push(label + ' overlaps ' + second)
+          }
+        }
+        return errors
+      })
+      if (errors.length) failures.push({ lang, width, height, errors })
+    }
+  }
+  await close()
+  console.log('Checked ' + 2 * sizes.length + ' Chinese and English room tours in portrait and landscape')
+}
 try {
   await tour()
+  await insideLabels()
   await editor()
   await edge()
   assert.deepEqual(failures, [])

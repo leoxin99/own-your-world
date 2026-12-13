@@ -4,13 +4,10 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './engine.mjs'
 import { build } from '../scripts/build.mjs'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader']
-})
+const browser = await launchBrowser()
 // The managed Chromium build disallows file:// navigation. Fulfil exactly
 // the entry document from disk in an offline context, never its dependencies.
 const file = (f) => 'https://oyw.test/' + f
@@ -111,7 +108,12 @@ async function demo() {
   await action('close')
   await action('cv')
   assert.equal(await loc('.cv-row').count(), 8)
-  await page.pdf({ path: output + '/cv.pdf', format: 'A4' })
+  // Both engines can exercise print CSS. Playwright exposes page.pdf on Chromium.
+  await page.emulateMedia({ media: 'print' })
+  assert.equal(await loc('.cv-row:visible').count(), 8)
+  assert.equal(await loc('.header:visible,[data-action=print]:visible').count(), 0)
+  if (browser.browserType().name() === 'chromium') await page.pdf({ path: output + '/cv.pdf', format: 'A4' })
+  await page.emulateMedia({ media: 'screen' })
   await action('close')
   await click('[data-visit="3"]')
   assert.equal(await loc('.surface').getAttribute('data-place'), 'stars')

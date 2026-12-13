@@ -2091,6 +2091,32 @@
     font-size: 12px;
   }
 }
+/* Maintain a clear gap between the two back-wall labels on a small phone. */
+@media (max-width: 500px) and (orientation: portrait) {
+  #walk .room-pin[data-pin='work'] span {
+    bottom: calc(50% + 12px);
+  }
+  #walk .room-pin[data-pin='work'] span:after {
+    height: 12px;
+  }
+  #walk .room-pin[data-pin='journey'] span {
+    bottom: calc(50% + 23px);
+  }
+  #walk .room-pin[data-pin='journey'] span:after {
+    height: 23px;
+  }
+  #walk .exhibit-room:not(.has-lens) .model-stage:has([data-cam='enable']:not([hidden])) {
+    flex-direction: column;
+  }
+  #walk .exhibit-room:not(.has-lens) .space-tools:has([data-cam='enable']:not([hidden])) {
+    position: static;
+    align-self: flex-end;
+    margin: 10px 5vw -7px;
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
 @media (max-width: 375px) {
   #walk .walk-places {
     font-size: 12px;

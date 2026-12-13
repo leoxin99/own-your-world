@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-MWdFUPwzf/VeJos3FG6xT722GTQ28/OCGJVSwb2w40Y=' 'sha256-9GIzaoSeVo/58t3prjcjpv8RfY0gsRigr/IwyX8+ook=' 'sha256-HbuEh+bENuQjgOWTgJ2B3RnVpg5ZyW7KlBLHXVTLSag=' 'sha256-jU017Oq4o5zu4SVRePT/Q4clzeU6tWVdsABKRN2Upj0=' 'sha256-gE7bAyqN3YwLTQWNSbLmIvK4MRJsL3IjYlRoHu7W7ak=' 'sha256-clsCz3EOz2TqkQFWCWGwHmUGK3YAoSakDmPCuUPnFUQ=' 'sha256-f5alJoMToN6WiQWZWGSSWunsmkPrlSKc7dH1rCjdKXU=' 'sha256-1iw7Qr5PHXnkRGM8dbomfQbC3g1uH6MJDTUfjFOBPJk=' 'sha256-Kmc5ZpCn3L7JVFYxHgCe0LURnDug+jKRHPw8gsZXnD8=' 'sha256-rRoLZQp4qB3p7jWRlMn8fwGqUYvMOi0M6bVXDTeYqwc=' 'sha256-jbCOg2ZhvmHQOssBlqf3iFs4YVcgLOY7yQoHX2GLFFY=' 'sha256-xMnICMuehnhmMUD+E3rcfIkD7pPcKFN7CH+HJyqO69s='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-MWdFUPwzf/VeJos3FG6xT722GTQ28/OCGJVSwb2w40Y=' 'sha256-9GIzaoSeVo/58t3prjcjpv8RfY0gsRigr/IwyX8+ook=' 'sha256-HbuEh+bENuQjgOWTgJ2B3RnVpg5ZyW7KlBLHXVTLSag=' 'sha256-jU017Oq4o5zu4SVRePT/Q4clzeU6tWVdsABKRN2Upj0=' 'sha256-gE7bAyqN3YwLTQWNSbLmIvK4MRJsL3IjYlRoHu7W7ak=' 'sha256-85+5P0GZe/J2g22xkS332ZBz/TRsdkXI8lvlI03QCv0=' 'sha256-f5alJoMToN6WiQWZWGSSWunsmkPrlSKc7dH1rCjdKXU=' 'sha256-1iw7Qr5PHXnkRGM8dbomfQbC3g1uH6MJDTUfjFOBPJk=' 'sha256-Kmc5ZpCn3L7JVFYxHgCe0LURnDug+jKRHPw8gsZXnD8=' 'sha256-rRoLZQp4qB3p7jWRlMn8fwGqUYvMOi0M6bVXDTeYqwc=' 'sha256-jbCOg2ZhvmHQOssBlqf3iFs4YVcgLOY7yQoHX2GLFFY=' 'sha256-xMnICMuehnhmMUD+E3rcfIkD7pPcKFN7CH+HJyqO69s='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>林夏 · 交互设计师 · 声音采集者 · Own Your World</title>
@@ -4092,6 +4092,32 @@ html:has(.site:not([data-motion='full'])) {
     gap: 4px;
     padding: 7px 9px;
     font-size: 12px;
+  }
+}
+/* Maintain a clear gap between the two back-wall labels on a small phone. */
+@media (max-width: 500px) and (orientation: portrait) {
+  #walk .room-pin[data-pin='work'] span {
+    bottom: calc(50% + 12px);
+  }
+  #walk .room-pin[data-pin='work'] span:after {
+    height: 12px;
+  }
+  #walk .room-pin[data-pin='journey'] span {
+    bottom: calc(50% + 23px);
+  }
+  #walk .room-pin[data-pin='journey'] span:after {
+    height: 23px;
+  }
+  #walk .exhibit-room:not(.has-lens) .model-stage:has([data-cam='enable']:not([hidden])) {
+    flex-direction: column;
+  }
+  #walk .exhibit-room:not(.has-lens) .space-tools:has([data-cam='enable']:not([hidden])) {
+    position: static;
+    align-self: flex-end;
+    margin: 10px 5vw -7px;
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
   }
 }
 @media (max-width: 375px) {
@@ -12582,6 +12608,9 @@ void main() {
       if (fence) gl.deleteSync(fence)
       model.dispose()
       scene.traverse((o) => o.shadow?.dispose())
+      // The canvas can pass from a 2D cover texture to the next scene's
+      // volume textures. WebKit rejects texImage3D while flipY is still set.
+      if (!gl.isContextLost()) renderer.resetState()
       renderer.dispose()
     }
     return { resize, render, dispose, ray, insidePoint, available, model, renderer }

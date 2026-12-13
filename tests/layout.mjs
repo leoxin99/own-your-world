@@ -1,12 +1,12 @@
 // Responsive and accessibility checks, including every style on small screens.
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './engine.mjs'
 import { AxeBuilder } from '@axe-core/playwright'
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 await mkdir('test-results', { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium' })
+const browser = await launchBrowser()
 const context = await browser.newContext({ reducedMotion: 'reduce' })
 const page = await context.newPage()
 const issues = []

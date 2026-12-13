@@ -80,10 +80,23 @@ npm run check
 
 - `npm run check` 重新构建虚构示例，运行 Node 和浏览器测试。它会覆盖根目录的生成文件。要单独检查已提交的示例能否复现，先运行 `npm test`。
 - `npm test` 检查资料校验、转义、隐私、资源裁剪、命令行、预览服务器与模型取景。小岛取景覆盖 5 个场景、3 种角色设置、24 个水平方位、8 个俯仰角和 3 个动画时刻。新模型测试还会比对正交与透视投影、四角挂画映射、命中位置、配乐范围、内容过滤和脚本哈希。
-- `npm run test:browser` 检查真实表单、预览、保存、再次导入、ZIP、简历、布局、键盘、滚动、WebGL 及降级。测试用本地文件响应虚拟 HTTPS 页面，无需外部站点或已登录账号。包含 800 组中英文主题和宽度组合、40 组长资料、30 组编辑器布局，以及新旧个人资料导出一致性。自动无障碍检查只覆盖部分页面与规则，仍需人工复核。
+- `npm run test:browser` 检查真实表单、预览、保存、再次导入、ZIP、简历、布局、键盘、滚动、WebGL 及降级。测试用本地文件响应虚拟 HTTPS 页面，无需外部站点或已登录账号。包含 800 组中英文主题和宽度组合、40 组长资料、30 组编辑器布局、38 组室内横竖屏与中英文标签检查，以及新旧个人资料导出一致性。自动无障碍检查只覆盖部分页面与规则，仍需人工复核。
 - `npm run vendor` 使用锁定的 Three.js、esbuild 和 Fontsource 包再生成 `vendor/`。升级后核对[第三方许可](../vendor/NOTICE.txt)，重新渲染静帧、构建、测试。
 - `npm run screens` 从刚构建好的示例采集文档截图。运行本地示例服务后，`node tests/capture.mjs 1440 390` 可将额外截图写到本地 `test-results/`。
 - `npm run format` 仅整理源码、脚本和测试。修改源码后再次运行 `npm run demo`，将根目录示例与源码一起提交。
+
+### 复查 WebKit 兼容性
+
+浏览器测试默认使用 Chromium。可选用 Playwright 的 WebKit 引擎重复测试，检查相机切换、触控、CSS、声音和下载。具备系统依赖时可在项目目录执行以下命令。下载测试浏览器会联网。
+
+```sh
+npm exec -- playwright-core install webkit
+OYW_BROWSER=webkit npm run test:browser
+```
+
+需要兼容 Playwright 的 WebKit 构建，已有本地版本时可以设置 `WEBKIT_PATH`。脚本会检查两种引擎下的打印样式，Playwright 仅支持在无头 Chromium 中写出 PDF。模拟的手机视口不能代替真机。提交申请前，仍建议在真实手机上复查字体、触控和网络。
+
+页面在不同模型之间复用画布。从画有作品封面的 2D 纹理切回 3D 纹理时，释放上一场景前要重置 WebGL 的像素上传状态。否则 WebKit 会拒绝带有上下翻转或预乘透明度的体纹理上传。对应的回归测试在 [spaces-live.mjs](../tests/spaces-live.mjs)。
 
 ## 发布边界
 

@@ -1,14 +1,11 @@
 // Exercise a live WebGL2 context, pointer, keyboard, motion preferences and fallback.
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './engine.mjs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 await mkdir('test-results', { recursive: true })
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader']
-})
+const browser = await launchBrowser()
 const page = await browser.newPage({ viewport: { width: 1120, height: 800 }, deviceScaleFactor: 1 })
 const errors = []
 page.setDefaultTimeout(25000)

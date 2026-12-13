@@ -98,6 +98,9 @@
       if (fence) gl.deleteSync(fence)
       model.dispose()
       scene.traverse((o) => o.shadow?.dispose())
+      // The canvas can pass from a 2D cover texture to the next scene's
+      // volume textures. WebKit rejects texImage3D while flipY is still set.
+      if (!gl.isContextLost()) renderer.resetState()
       renderer.dispose()
     }
     return { resize, render, dispose, ray, insidePoint, available, model, renderer }
