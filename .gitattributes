@@ -1,0 +1,8 @@
+* text=auto eol=lf
+index.html text eol=lf -diff linguist-generated=true
+vendor/three.js text eol=lf -diff linguist-vendored=true
+vendor/NOTICE.txt text eol=lf linguist-vendored=true
+*.woff2 binary linguist-vendored=true
+*.webp binary linguist-generated=true
+*.jpg binary
+*.png binary

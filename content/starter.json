@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "languages": "zh",
+  "first": "zh",
+  "theme": "coast",
+  "hero": "world",
+  "scene": "beacon",
+  "figure": "traveler",
+  "motion": "full",
+  "indexable": false,
+  "profile": {
+    "name": {"zh":"","en":""},
+    "role": {"zh":"","en":""},
+    "bio": {"zh":"","en":""},
+    "about": {"zh":"","en":""}
+  },
+  "works": [],
+  "journey": []
+}

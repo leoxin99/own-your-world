@@ -1,0 +1,7 @@
+index.html
+dist/
+vendor/
+test-results/
+content/
+my-world*.json
+private/

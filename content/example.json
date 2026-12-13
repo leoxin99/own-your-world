@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "languages": "both",
+  "first": "zh",
+  "theme": "coast",
+  "scene": "beacon",
+  "figure": "traveler",
+  "motion": "full",
+  "hero": "world",
+  "indexable": false,
+  "profile": {
+    "name": {"zh":"林夏","en":"Xia Lin"},
+    "role": {"zh":"交互设计师 · 声音采集者","en":"Interaction designer & field recordist"},
+    "bio": {
+      "zh":"我带着录音笔走过城市和海岛，\n把沿途听见的声音做成可以互动的作品。",
+      "en":"I walk through cities and islands with a recorder, turning the sounds I hear into things you can play with."
+    },
+    "about": {
+      "zh":"小时候，我靠楼梯间的脚步声分辨是谁回家。后来学了设计，还是喜欢先闭上眼睛听一会儿。\n\n我关注公共空间里容易被忽略的声音，喜欢和当地居民一起散步、画地图，再把这些细小的观察做成可以带走的故事。",
+      "en":"As a kid, I could tell who was coming home by the sound of their footsteps on the stairs. Even after studying design, I still start most projects with my eyes closed.\n\nI listen for overlooked sounds in public spaces. I walk with residents, draw maps, and turn small observations into stories people can take home."
+    }
+  },
+  "journey": [
+    {
+      "year":"2022","scene":"town","place":{"zh":"上海","en":"Shanghai"},
+      "title":{"zh":"第一趟电车","en":"The first tram"},
+      "note":{"zh":"入学后，我把每天的通勤画成一张声音地图。车铃和报站声成了最早的一组素材。","en":"In my first semester, I drew a sound map of my commute. The tram bell and station announcements became my first collection."}
+    },
+    {
+      "year":"2023","scene":"forest","place":{"zh":"安吉","en":"Anji"},
+      "title":{"zh":"竹林里的田野课","en":"Fieldwork in the bamboo grove"},
+      "note":{"zh":"跟随村里的护林员走了三条山路，学习怎样记录环境声，也学会先征求被记录者的同意。","en":"I walked three trails with a forest ranger and learned how to record changes in the landscape, starting with consent."}
+    },
+    {
+      "year":"2024","scene":"mill","place":{"zh":"莱顿","en":"Leiden"},
+      "title":{"zh":"交换生的散步手册","en":"An exchange student’s walking guide"},
+      "note":{"zh":"交换期间，我和同学沿运河散步，把地图上看不到的城市细节编成一本可以折进口袋的小书。","en":"During my exchange, I walked along the canals with classmates and folded the details left off the city map into a pocket guide."}
+    },
+    {
+      "year":"2025","scene":"stars","place":{"zh":"杭州","en":"Hangzhou"},
+      "title":{"zh":"为夜行者做设计","en":"Designing for night walks"},
+      "note":{"zh":"一次无障碍设计工作坊让我开始尝试用触感和声音指路。第一版原型后来长成了「慢听」。","en":"At an accessibility workshop I tried using haptics and sound as wayfinding cues. The prototype eventually became Slow Ear."}
+    },
+    {
+      "year":"2026","scene":"beacon","place":{"zh":"平潭","en":"Pingtan"},
+      "title":{"zh":"海岛声音档案","en":"Island sound archive"},
+      "note":{"zh":"毕业设计从一座灯塔开始。我沿着海岸走访渔村，用潮汐、船笛和人声拼出一座可以用耳朵探索的岛。","en":"My final project started at a lighthouse. I visited fishing villages and pieced together tides, boat horns and voices into an island to explore by ear."}
+    }
+  ],
+  "works": [
+    {
+      "year":"2026","kind":"project","art":"tape",
+      "title":{"zh":"潮声来信","en":"Letters from the Tide"},
+      "role":{"zh":"交互装置 · 田野录音","en":"Installation · Field recording"},
+      "intro":{"zh":"转动一盘磁带，听海岛从清晨走到黄昏。","en":"Turn a cassette reel to hear an island from dawn to dusk."},
+      "detail":{"zh":"渔港每小时都在变。凌晨先听见船上的发动机，下午风大起来，晒网架开始轻轻敲响。\n\n我负责录音、声音剪辑和装置交互。第一版用地图选地点，观众总在找地名。换成可以拨动的磁带轮后，他们开始留意同一个地方在不同时间的声音。","en":"The harbour changes every hour. Engines start before dawn. When the wind picks up in the afternoon, the drying racks start to knock.\n\nI recorded and edited the sound and designed the installation. With a map, visitors searched for place names. Once I replaced it with a reel, they started listening to how one place changed over time."}
+    },
+    {
+      "year":"2025","kind":"product","art":"phone",
+      "title":{"zh":"慢听","en":"Slow Ear"},
+      "role":{"zh":"移动产品 · 体验设计","en":"Mobile product · UX design"},
+      "intro":{"zh":"一款让人放下屏幕、抬头听路的散步应用。","en":"An app that lets walkers look up and listen."},
+      "detail":{"zh":"第一次带着原型上街，朋友一直盯着地图，错过了整条街的声音。我把导航从一条不断刷新的蓝线改成三个停靠点。\n\n我设计了行走流程和声音反馈，和同学做了两轮步行测试。现在每到一站，使用者可以自己决定要不要停下来听。","en":"On our first walk, my friend kept checking the map and missed the sounds of the street. I traded a constantly moving route for three listening stops.\n\nI designed the flow and audio cues, then tested two versions on foot with classmates. Walkers now choose whether to pause at each stop."}
+    },
+    {
+      "year":"2024","kind":"writing","art":"book",
+      "title":{"zh":"运河边的星期天","en":"Sundays by the Canal"},
+      "role":{"zh":"城市观察 · 独立出版","en":"Urban observation · Publishing"},
+      "intro":{"zh":"十二次散步，最后折成一本口袋大小的书。","en":"Twelve walks, folded into one pocket-sized book."},
+      "detail":{"zh":"我每周日从同一座桥出发，一边走一边画下街角的小事。一扇修好的窗、一条换了名字的船，都值得占一页。\n\n我写了短文，画了插图，也和印刷店一起改了三次折页。展开是步行地图，折起来能装进外套口袋。","en":"Each Sunday I set out from the same bridge and drew the small things I noticed. A repaired window and a newly renamed boat each earned a page.\n\nI wrote the essays, drew the illustrations and worked through three folds with a local printer. Open, it is a walking map. Folded, it fits inside a coat pocket."}
+    }
+  ]
+}

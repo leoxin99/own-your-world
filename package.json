@@ -1,0 +1,39 @@
+{
+  "name": "own-your-world",
+  "version": "0.1.0",
+  "description": "Build a bilingual portfolio around a miniature world. Works offline.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "demo": "node scripts/build.mjs --demo",
+    "vendor": "node scripts/vendor.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/layout.mjs && node tests/live.mjs",
+    "posters": "node scripts/posters.mjs",
+    "check": "npm run demo && npm test && npm run test:browser",
+    "format": "prettier --write \"src/**/*.js\" \"src/**/*.css\" \"scripts/*.mjs\" \"tests/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.js\" \"src/**/*.css\" \"scripts/*.mjs\" \"tests/*.mjs\"",
+    "screens": "node scripts/screens.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.2",
+    "three": "0.187.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leoxin99/own-your-world.git"
+  },
+  "homepage": "https://github.com/leoxin99/own-your-world#readme"
+}
