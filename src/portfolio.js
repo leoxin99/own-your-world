@@ -4,7 +4,12 @@
   const demo = dataTag.dataset.demo === 'true'
   const original = JSON.parse(dataTag.textContent)
   const mount = document.getElementById('portfolio')
-  const locale = new URLSearchParams(location.search).get('lang')
+  const query = new URLSearchParams(location.search)
+  const locale = query.get('lang')
+  const knownWorld = (value) => Object.keys(OYW.spaces).find((id) => OYW.spaces[id][2] === value)
+  let chosen = (demo && knownWorld(query.get('world'))) || original.hero
+  const demoState = () => (chosen === original.hero ? original : { ...original, hero: chosen })
+  let experience
   let d = original,
     lang = d.languages === 'both' && ['zh', 'en'].includes(locale) ? locale : d.first
   let current = d.journey.length - 1,
@@ -46,13 +51,13 @@
       behavior: scroll && !reduced() ? 'smooth' : 'instant'
     })
   }
-  function connect() {
+  function connect(previous) {
     document.documentElement.lang = tr('zh-CN', 'en')
     document.title =
       [t(d.profile.name), t(d.profile.role), sample ? 'Own Your World' : ''].filter(Boolean).join(' · ') ||
       'Own Your World'
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', OYW.themes[d.theme][5])
+    if (meta) meta.setAttribute('content', OYW.themeFor(d)[5])
     world = $('.world')
     details = $('#details')
     expanded = $('#expanded')
@@ -60,6 +65,7 @@
     expanded.addEventListener('close', shrink)
     details.addEventListener('close', () => {
       details.replaceChildren()
+      experience?.wake()
       OYW.viewer?.wake()
     })
     for (const dialog of [details, expanded])
@@ -77,16 +83,50 @@
     observe()
     activeYear()
     OYW.viewer?.attach(world, d.motion, lang)
+    experience = OYW.bindSpace?.(
+      d,
+      lang,
+      current,
+      (i) => {
+        current = i
+      },
+      previous
+    )
   }
   function redraw(data = d, newLang = lang, isSample = sample, stop = current) {
     stopTour()
+    const previous = d === data ? experience?.snapshot() : null
+    experience?.detach()
     d = data
     lang = d.languages === 'both' ? newLang : d.languages
     current = stop >= 0 && stop < d.journey.length ? stop : d.journey.length - 1
     sample = isSample
-    mount.innerHTML = page(d, lang, sample, current)
-    connect()
+    mount.innerHTML = page(d, lang, sample, current, OYW.studio?.comparing())
+    connect(previous)
     if (filter !== 'all') filterWorks(d.works.some((w) => w.kind === filter) ? filter : 'all')
+  }
+  function chooseWorld(value) {
+    const id = knownWorld(value)
+    if (!id || !demo || d.hero === id) return
+    if (OYW.studio?.comparing()) {
+      OYW.studio.tryCover(id)
+      $('[data-world="' + value + '"]')?.focus({ preventScroll: true })
+      return
+    }
+    if (OYW.studio?.editing()) return
+    chosen = id
+    try {
+      const url = new URL(location.href)
+      url.searchParams.set('world', value)
+      url.hash = ''
+      history.replaceState(null, '', url)
+    } catch {
+      /* Some local files cannot update their address. */
+    }
+    filter = 'all'
+    redraw(demoState(), lang, true, original.journey.length - 1)
+    $('[data-world="' + value + '"]')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
   function move(delta) {
     if (d.journey.length) select((current + delta + d.journey.length) % d.journey.length)
@@ -275,7 +315,8 @@
     if (!target?.closest('.menu-control')) menu(false)
     if (!target) return
     const a = target.dataset
-    if (Object.hasOwn(actions, a.action)) actions[a.action]()
+    if ('world' in a) chooseWorld(a.world)
+    else if (Object.hasOwn(actions, a.action)) actions[a.action]()
     else if ('stop' in a) select(Number(a.stop))
     else if ('filter' in a) filterWorks(a.filter)
     else if ('work' in a) work(Number(a.work))
@@ -306,8 +347,17 @@
     if (document.hidden) stopTour()
   })
   window.addEventListener('resize', () => activeYear())
-  const api = { original, redraw, lang: () => lang, state: () => d, stop: () => current }
+  const api = {
+    original,
+    demoState,
+    redraw,
+    openWork: work,
+    resize: () => experience?.resize(),
+    lang: () => lang,
+    state: () => d,
+    stop: () => current
+  }
   OYW.site = api
-  if (lang !== original.first) redraw()
+  if (lang !== original.first || chosen !== original.hero) redraw(demoState())
   else connect()
 })()

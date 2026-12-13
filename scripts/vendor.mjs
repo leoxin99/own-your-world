@@ -6,11 +6,13 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 await mkdir('vendor', { recursive: true })
 const entry = `
 export {
-  Scene, Group, OrthographicCamera, Vector3, Color, BufferGeometry, Float32BufferAttribute,
+  Scene, Group, OrthographicCamera, PerspectiveCamera, Vector3, Color, BufferGeometry, Float32BufferAttribute,
   Matrix4, Quaternion, Euler, Mesh, MeshStandardMaterial, MeshLambertMaterial, MeshBasicMaterial,
   WebGLRenderer, HemisphereLight, DirectionalLight, BoxGeometry, SphereGeometry, DodecahedronGeometry,
   CylinderGeometry, TorusGeometry, CatmullRomCurve3, TubeGeometry, PlaneGeometry,
-  Data3DTexture, RGFormat, LinearFilter, DoubleSide, PCFShadowMap, SRGBColorSpace
+  Data3DTexture, RGFormat, LinearFilter, DoubleSide, PCFShadowMap, SRGBColorSpace,
+  ShaderMaterial, Points, PointsMaterial, PointLight, AdditiveBlending, BackSide, CanvasTexture,
+  RingGeometry
 } from 'three'
 export { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 `

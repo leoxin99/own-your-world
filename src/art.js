@@ -1,6 +1,17 @@
 // Original, resolution-independent marks and cover illustrations.
 ;(() => {
   const paths = {
+    room: 'M3 21V10l9-7 9 7v11H3ZM8 21v-8h5v8m3-9v3h2v-3h-2Z',
+    orbit: 'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM4 12q-9 11 9 2T20 9M9 9h.2',
+    tape: 'M2 5h20v14H2zM6 19l1-4h10l1 4M9 10a1.9 1.9 0 1 1-3.8 0A1.9 1.9 0 1 1 9 10Zm10 0a1.9 1.9 0 1 1-3.8 0A1.9 1.9 0 1 1 19 10Z',
+    island:
+      'M2 19q2-2 5 0t5 0t5 0t5 0M4 15q7-5 16 0M11 13Q12 8 9 6m-6 2Q5 4 9 6q2-4 6-2M5 3q3 0 4 3 4-1 6 2M7 10l2-4m13 1a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4',
+    moon: 'M21 14a9.3 9.3 0 0 1-11-11 9.4 9.4 0 1 0 11 11Zm-3-9v4m-2-2h4',
+    book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14',
+    prevTrack: 'M5 5v14m14-14L9 12l10 7Z',
+    nextTrack: 'M19 5v14M5 5l10 7-10 7Z',
+    volume: 'M2 9h4l5-4v14l-5-4H2zM15 8q4 4 0 8M18 5q7 7 0 14',
     arrow: 'M4 12h16m-6-6 6 6-6 6',
     back: 'M20 12H4m6-6-6 6 6 6',
     down: 'M12 3v17m-6-6 6 6 6-6',

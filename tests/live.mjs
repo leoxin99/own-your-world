@@ -32,7 +32,7 @@ async function shot(name) {
   return data
 }
 try {
-  await page.goto(url)
+  await page.goto(url + '?world=island')
   await loc('.surface.live').waitFor()
   assert.equal(await loc('.surface canvas').count(), 1)
   await action('auto')
@@ -86,7 +86,7 @@ try {
   assert.equal(await loc('.poster').getAttribute('data-scene'), 'mill')
   assert.ok(await loc('.poster').isVisible())
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(url)
+  await page.goto(url + '?world=island')
   await loc('.enable-3d').waitFor()
   assert.equal(await loc('.surface canvas').count(), 0)
   await action('enable3d')

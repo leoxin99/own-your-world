@@ -3,7 +3,7 @@
   "languages": "zh",
   "first": "zh",
   "theme": "coast",
-  "hero": "world",
+  "hero": "room",
   "scene": "beacon",
   "figure": "traveler",
   "motion": "full",
@@ -12,7 +12,8 @@
     "name": {"zh":"","en":""},
     "role": {"zh":"","en":""},
     "bio": {"zh":"","en":""},
-    "about": {"zh":"","en":""}
+    "about": {"zh":"","en":""},
+    "skills": {"zh":"","en":""}
   },
   "works": [],
   "journey": []

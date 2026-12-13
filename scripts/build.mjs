@@ -1,9 +1,12 @@
 import { readFile, writeFile, mkdir, lstat, realpath, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve, dirname } from 'node:path'
+import { Script } from 'node:vm'
 import '../src/core.js'
 import '../src/art.js'
 import '../src/template.js'
+import '../src/spaces/locations.js'
+import '../src/spaces/template.js'
 import '../src/document.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -43,19 +46,31 @@ export async function assets(demo = false) {
       })
     )
   )
+  for (const id of ['room', 'room-night', 'room-inside', 'room-inside-night', 'orbit', 'tape']) {
+    const image = await base64('public/scenes/' + id + '.webp')
+    media.push('[data-still="' + id + '"]{background-image:url("data:image/webp;base64,' + image + '")}')
+  }
   base += await read('src/site.css')
   return {
     base,
     media: media.join('\n'),
-    runtime: await joinSource(['src/core.js', 'src/art.js', 'src/template.js', 'src/portfolio.js']),
-    engine: await joinSource([
-      'vendor/three.js',
-      'src/world/kit.js',
-      'src/world/occlusion.js',
-      'src/world/island.js',
-      'src/world/stage.js',
-      'src/world/control.js'
+    runtime: await joinSource(['src/core.js', 'src/art.js', 'src/template.js']),
+    spaces: await joinSource([
+      'src/spaces/locations.js',
+      'src/spaces/template.js',
+      'src/spaces/camera.js',
+      'src/spaces/control.js'
     ]),
+    spaceCss: await read('src/spaces/space.css'),
+    audio: await read('src/spaces/audio.js'),
+    portfolio: await read('src/portfolio.js'),
+    engine: await read('vendor/three.js'),
+    kit: await joinSource(['src/world/kit.js', 'src/world/occlusion.js']),
+    spaceStage: await joinSource(['src/world/lettering.js', 'src/world/space-stage.js']),
+    room: await read('src/world/room.js'),
+    orbit: await read('src/world/orbit.js'),
+    tape: await read('src/world/tape.js'),
+    islands: await joinSource(['src/world/island.js', 'src/world/stage.js', 'src/world/control.js']),
     license: (await read('LICENSE')) + '\n' + (await read('vendor/NOTICE.txt')),
     studio: demo
       ? await joinSource([
@@ -91,6 +106,9 @@ async function main() {
     throw new Error('JSON 格式有误，请检查逗号和引号 / Invalid JSON')
   }
   const html = await build(data, demo)
+  // Syntax-check every generated bundle before replacing a working file.
+  for (const [, name, source] of html.matchAll(/<script id="asset-([a-zA-Z]+)">([\s\S]*?)<\/script>/g))
+    new Script(source, { filename: name + '.js' })
   const output = resolve(root, demo ? 'index.html' : 'dist/index.html')
   const folder = dirname(output)
   await mkdir(folder, { recursive: true })

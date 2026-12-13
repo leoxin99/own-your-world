@@ -1951,3 +1951,15 @@ html:has(.site:not([data-motion='full'])) {
     top: 9px;
   }
 }
+
+.skills {
+  margin-bottom: 25px;
+}
+.skills h3 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+.skills p {
+  color: var(--muted);
+  font-size: 16px;
+}

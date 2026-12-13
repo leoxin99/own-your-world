@@ -130,7 +130,53 @@
   }
   const MB = 1024 * 1024
   const fileLimit = 12 * MB
-  const heroOptions = ['world', 'simple', 'photo']
+  const spaces = {
+    room: [
+      '工作室',
+      'Studio',
+      'room',
+      '点书桌、照片、书架或猫，了解作品与经历。',
+      'Visit the desk, photos, books or cat to explore the portfolio.',
+      '#faf5e9',
+      '#302e28',
+      '#cc4721'
+    ],
+    orbit: [
+      '星轨',
+      'Orbit',
+      'orbit',
+      '每段经历都有一颗星，选择年份切换行星与记忆。',
+      'Travel between memories on an orbital timeline.',
+      '#080f21',
+      '#edf4ff',
+      '#89ece0'
+    ],
+    tape: [
+      '随身听',
+      'Tape',
+      'tape',
+      '一件作品一首曲子。按播放键试听本机合成的配乐。',
+      'Each project has a track. Press play to hear locally generated music.',
+      '#fff2cc',
+      '#182640',
+      '#e14318'
+    ],
+    world: [
+      '小岛',
+      'Islands',
+      'island',
+      '给不同年份选择岛屿、角色与故事。',
+      'Choose an island and character for your journey.'
+    ]
+  }
+  const heroOptions = [...Object.keys(spaces), 'simple', 'photo']
+  const immersive = (hero) => hero === 'room' || hero === 'tape' || hero === 'orbit'
+  function themeFor(d) {
+    const s = spaces[d.hero]
+    return d.theme === 'coast' && immersive(d.hero)
+      ? [s[0], s[1], s[3], s[4], 'classic', s[5], s[6], s[7]]
+      : themes[d.theme]
+  }
   const motions = ['full', 'manual', 'still']
   const inputLimit = {
     name: 44,
@@ -139,6 +185,7 @@
     place: 52,
     title: 110,
     bio: 300,
+    skills: 480,
     intro: 300,
     note: 600,
     about: 2400,
@@ -168,7 +215,7 @@
     motion: 'full',
     hero: 'world',
     indexable: false,
-    profile: { name: {}, role: {}, bio: {}, about: {} },
+    profile: { name: {}, role: {}, bio: {}, skills: {}, about: {} },
     journey: [],
     works: []
   })
@@ -267,7 +314,7 @@
       optional(dest, k, src, safeUrl, '请使用无账号密码的 HTTPS 链接 / Use an HTTPS URL without credentials')
     const optImage = (dest, k, src) =>
       optional(dest, k, src, safeImage, '请在编辑器内重新选择图片 / Select image again')
-    for (const key of ['name', 'role', 'bio', 'about'])
+    for (const key of ['name', 'role', 'bio', 'skills', 'about'])
       out.profile[key] = text(data.profile[key], key, key === 'name')
     optURL(out.profile, 'link', data.profile)
     optURL(out.profile, 'cv', data.profile)
@@ -380,6 +427,9 @@
   }
 
   globalThis.OYW = {
+    spaces,
+    immersive,
+    themeFor,
     figures,
     scenes,
     themes,

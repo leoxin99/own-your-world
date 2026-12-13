@@ -19,6 +19,7 @@
   let isOpen = false,
     usingExample = true,
     previewing = false,
+    comparing = false,
     timer,
     flashTimer
   let language = 'zh',
@@ -117,7 +118,7 @@
   }
   function prompt() {
     if (chatOnly) return OYW.chatPrompt(draft, labelFor(goals, purpose), ui)
-    const style = themes[draft.theme]
+    const style = OYW.themeFor(draft)
     const motion = {
       full: ['轻量动效', 'subtle motion'],
       manual: ['手动开启 3D', 'on-demand 3D'],
@@ -127,7 +128,10 @@
     const choice = [description, labelFor(motion, draft.motion), draft.accent].filter(Boolean).join(' / ')
     const format = labelFor(
       {
-        world: ['微缩世界', 'miniature world'],
+        room: ['午后工作室（hero=room）', 'interactive studio (hero=room)'],
+        orbit: ['轨道年表（hero=orbit）', 'orbital timeline (hero=orbit)'],
+        tape: ['随身听（hero=tape）', 'cassette player (hero=tape)'],
+        world: ['微缩岛屿（hero=world）', 'miniature islands (hero=world)'],
         photo: ['肖像', 'portrait'],
         simple: ['纯文字', 'typography']
       },
@@ -177,9 +181,13 @@
     )
   }
   function styles() {
+    const available = { ...themes, coast: OYW.themeFor({ ...draft, theme: 'coast' }) }
     return `${aiSection()}
+        <div class="ed-h ed-row"><h3>${tr('选择你的首页', 'Choose your cover')}</h3>${pill('compare', icon('full', 14) + tr('比较四版', 'Compare 4'), 'ed-small')}</div>
+        <div class="ed-covers">${group('hero', { ...Object.fromEntries(Object.entries(OYW.spaces).map(([k, v]) => [k, icon(v[2], 17) + txt(v)])), photo: icon('load', 17) + tr('照片', 'Photo'), simple: icon('book', 17) + tr('纯文字', 'Text') }, draft.hero)}</div>
+        ${OYW.spaces[draft.hero] ? `<p class="ed-hint">${OYW.spaces[draft.hero][ui === 'zh' ? 3 : 4]}</p>` : ''}
       <div class="ed-row ed-h"><h3>${tr('选一种喜欢的感觉', 'Find your style')}</h3><small>10 ${tr('种方向', 'directions')}</small></div>
-      <div class="ed-themes">${Object.entries(themes)
+      <div class="ed-themes">${Object.entries(available)
         .map(
           ([key, v]) =>
             `<button class="ed-theme" data-pick="theme" data-value="${key}" aria-pressed="${draft.theme === key}" title="${e(v[ui === 'zh' ? 2 : 3])}" style="--eb:${v[5]};--ei:${v[6]};--ea:${v[7]}">
@@ -187,12 +195,12 @@
           <span>${txt(v)}</span>${draft.theme === key ? icon('tick', 16) : ''}</button>`
         )
         .join('')}</div>
-      <p class="ed-hint">${themes[draft.theme][ui === 'zh' ? 2 : 3]}</p>
+      <p class="ed-hint">${available[draft.theme][ui === 'zh' ? 2 : 3]}</p>
       <div class="ed-row ed-accent"><b>${tr('强调色', 'Accent')}</b>
-        <label><input type="color" aria-label="${tr('强调色', 'Accent colour')}" data-field="accent" value="${draft.accent || themes[draft.theme][7]}"></label>
+        <label><input type="color" aria-label="${tr('强调色', 'Accent colour')}" data-field="accent" value="${draft.accent || available[draft.theme][7]}"></label>
         ${pill('colorReset', tr('还原', 'Reset'), 'ed-small')}</div>
-      <h3 class="ed-h">${tr('首页主视觉', 'Cover')}</h3>
-      ${group('hero', { world: tr('小世界', 'World'), photo: tr('照片', 'Photo'), simple: tr('纯文字', 'Text') }, draft.hero)}
+        ${OYW.immersive(draft.hero) && draft.motion !== 'still' ? '<p class="ed-hint">' + tr('实时 3D 也会跟随强调色换色，静帧保留原色。', 'Accent colours also tint the live 3D model. Stills keep the original colours.') + '</p>' : ''}
+
       ${
         draft.hero === 'world'
           ? `
@@ -252,6 +260,7 @@
         ${field(id + '.link', tr('公开链接', 'Public link'), 'https://…', 0, false)}
         ${options(id + '.art', arts, tr('默认封面', 'Default cover'))}
         ${imageField(id + '.image', tr('换成自己的图', 'Use your own image'))}
+        ${draft.hero === 'room' && (i === 0 || item.image) ? '<p class="ed-hint">' + tr('第一张自选作品图会挂在工作室墙上，点击画框能打开这件作品。', 'The first uploaded project image hangs on the studio wall. Select it to open that project.') + '</p>' : ''}
       `
           : `
         ${field(id + '.note', tr('这段经历改变了什么？', 'What changed for you?'), tr('不必像写简历，讲一个具体的瞬间。', 'Try telling one specific moment.'), 3)}
@@ -290,6 +299,7 @@
       }
       ${field('profile.name', tr('名字或笔名 *', 'Name or pseudonym *'), tr('你希望别人怎么称呼你？', 'What should we call you?'))}
       ${field('profile.role', tr('身份或兴趣', 'Role or interests'), tr('城市研究 · 纪录片创作', 'Urban studies · Documentary film'))}
+      ${field('profile.skills', tr('研究与技能', 'Fields & skills'), tr('口述史 · 访谈 · 交互原型', 'Oral history · Interviews · Prototyping'), 2)}
       ${field('profile.bio', tr('首页介绍', 'Introduction'), tr('说说让你着迷的事情。', 'What keeps you curious?'), 3)}
       ${disclosure(
         'more',
@@ -402,7 +412,7 @@
       <p class="ed-hint">${tr('下载文件不会自动上线。导出的网页里只有你的作品集，没有编辑器。', 'Downloading does not publish anything. Your website contains your portfolio without the editor.')}</p>
       <div class="ed-check">
         <strong>${incomplete ? tr('还没有名字', 'Name missing') : e(choose(draft.profile.name, draft.first))}</strong>
-        <p>${draft.works.length} ${tr('件作品', 'works')} · ${draft.journey.length} ${tr('段经历', 'milestones')} · ${e(txt(themes[draft.theme]))}</p>
+        <p>${draft.works.length} ${tr('件作品', 'works')} · ${draft.journey.length} ${tr('段经历', 'milestones')} · ${e(txt(OYW.themeFor(draft)))}</p>
         ${incomplete ? pill('write', tr('去填写名字', 'Add your name') + icon('arrow', 14), 'ed-small') : ''}
         ${contacts ? `<p>${tr('已包含邮箱或外链，发布后任何访客都能看到。', 'Your email or links will be visible to visitors.')}</p>` : ''}
         ${blocked.length ? `<p class="warning">${e(blocked.join(' · '))}</p>` : ''}
@@ -523,6 +533,7 @@
         lang = view.languages === 'both' ? language : view.first
         index = focusStop >= 0 ? focusStop : view.journey.length - 1
       }
+      if (comparing && !Object.hasOwn(OYW.spaces, view.hero)) view.hero = 'room'
       site.redraw(view, lang, usingExample, index)
       if (initial) window.scrollTo({ top: 0, behavior: 'instant' })
     } catch (err) {
@@ -537,7 +548,11 @@
   }
   function syncLayout() {
     portfolio.inert = !!(isOpen && narrow.matches)
-    if (!portfolio.inert) requestAnimationFrame(() => OYW.viewer?.resize())
+    if (!portfolio.inert)
+      requestAnimationFrame(() => {
+        OYW.viewer?.resize()
+        site.resize()
+      })
     if (isOpen && narrow.matches) {
       panel.setAttribute('role', 'dialog')
       panel.setAttribute('aria-modal', 'true')
@@ -550,6 +565,7 @@
     if (!previewing && !isOpen) {
       ui = site.lang()
       if (usingExample && !dirty) {
+        draft.hero = site.state().hero
         draft.languages = draft.first = ui
         language = ui
         if (site.stop() >= 0) draft.scene = site.original.journey[site.stop()].scene
@@ -559,6 +575,8 @@
     }
     isOpen = true
     previewing = false
+    comparing = false
+    document.body.classList.remove('comparing')
     panel.hidden = false
     resume.hidden = true
     document.body.classList.add('editing')
@@ -566,22 +584,36 @@
     render({ focus: true })
     refresh(true)
   }
-  function close(preview = false) {
+  // Comparing is temporary. Only accepting a cover writes to the draft.
+  function coverButton() {
+    const label = txt(OYW.spaces[site.state().hero])
+    resume.innerHTML = icon('tick', 17) + e(tr('采用「' + label + '」', 'Use ' + label))
+  }
+  function tryCover(id) {
+    if (!comparing || !Object.hasOwn(OYW.spaces, id)) return
+    site.redraw({ ...site.state(), hero: id }, site.lang(), usingExample, site.stop())
+    coverButton()
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  function close(preview = false, compare = false) {
     clearTimeout(timer)
     isOpen = false
     previewing = preview
+    comparing = compare
+    document.body.classList.toggle('comparing', compare)
     document.body.classList.remove('editing')
     panel.hidden = true
     panel.replaceChildren()
     syncLayout()
     if (preview) {
       refresh(true)
-      resume.innerHTML = icon('pencil', 17) + tr('继续编辑', 'Back to editor')
+      if (comparing) coverButton()
+      else resume.innerHTML = icon('pencil', 17) + tr('继续编辑', 'Back to editor')
       resume.hidden = false
       resume.focus({ preventScroll: true })
     } else {
       resume.hidden = true
-      site.redraw(site.original, ui, true, site.original.journey.length - 1)
+      site.redraw(site.demoState(), ui, true, site.original.journey.length - 1)
       window.scrollTo({ top: 0, behavior: 'instant' })
       if (previous?.isConnected) previous.focus({ preventScroll: true })
       else document.querySelector('.make')?.focus({ preventScroll: true })
@@ -761,6 +793,7 @@
       const [act, arg] = (b.dataset.edit || '').split('/')
       if (act === 'close') close()
       else if (act === 'preview') close(true)
+      else if (act === 'compare') close(true, true)
       else if (act === 'write') showTab('content')
       else if (act === 'next') showTab(tab === 'style' ? 'content' : 'export')
       else if (act === 'prompt') await promptCopy()
@@ -847,7 +880,12 @@
     }
   })
   document.addEventListener('keydown', (ev) => {
-    if (document.querySelector('dialog[open]')) return
+    if (
+      ev.defaultPrevented ||
+      document.querySelector('dialog[open]') ||
+      (previewing && document.querySelector('.exhibit-room.inside'))
+    )
+      return
     if (ev.key === 'Escape' && isOpen) close()
     else if (ev.key === 'Escape' && previewing) open()
     else if (ev.key === 'Tab' && isOpen && narrow.matches) {
@@ -872,7 +910,13 @@
     }
   })
   narrow.addEventListener('change', syncLayout)
-  resume.addEventListener('click', open)
-  OYW.studio = { open, editing: () => isOpen || previewing }
+  resume.addEventListener('click', () => {
+    if (comparing && site.state().hero !== draft.hero) {
+      draft.hero = site.state().hero
+      dirty = true
+    }
+    open()
+  })
+  OYW.studio = { open, editing: () => isOpen || previewing, comparing: () => comparing, tryCover }
   if (location.hash === '#create') open()
 })()

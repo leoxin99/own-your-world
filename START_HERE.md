@@ -14,9 +14,11 @@
 
 1. 你想把网站给谁看？他们看完最应该记住什么？怎么称呼你，要中文、英文还是双语？
 2. 选一两个想给他们看的作品或时刻。你亲手做了什么，有什么改变？你愿意公开哪些文字、图片和链接，哪些要保留？
-3. 你希望网站像什么？可以说「像一本海边捡到的小书」，或从海岸来信、独立刊物、深夜电台里选。想用会动的小世界、照片，还是纯文字？
+3. 你喜欢怎样的感觉？可以说「像一本海边捡到的小书」。也可以选一间能走进去的工作室、围着星球的年表、像歌单的作品集、小岛、肖像或纯文字。
 
-默认只在本机预览，关闭搜索收录。如果没有审美偏好，先做海岸来信，给出一种气质明显不同的备选。留学申请优先考虑给海外读者可直接打开的英文版本，先征求用户对译名和专有名词的意见。只有名字也能开始。名字未确定时可以用明确标注的预览笔名。不要把推测、示例人物、虚构成果、未发表内容或未获准的引用放进个人成品。
+默认只在本机预览，关闭搜索收录。如果没有审美偏好，新建资料时先用工作室，给出一种气质明显不同的备选。已经有文件的用户先保留原选择。留学申请优先考虑给海外读者可直接打开的英文版本，先征求用户对译名和专有名词的意见。只有名字也能开始。名字未确定时可以用明确标注的预览笔名。不要把推测、示例人物、虚构成果、未发表内容或未获准的引用放进个人成品。
+
+想比较几种风格时，复用同一份内容。项目较多可试随身听，突出人生转折可试星轨。可以从「选风格 → 比较四版」切换同一份草稿，或在本机用不同的 `hero` 分别构建、每次将成品复制到独立的预览位置。只提交用户最后选中的个人网站。详情和提示词见[四个世界](docs/WORLDS.md)。
 
 ## 2　选择执行方式
 
@@ -53,7 +55,7 @@ node scripts/build.mjs my-world.json
   "languages": "both",
   "first": "en",
   "theme": "journal",
-  "hero": "world",
+  "hero": "room",
   "scene": "town",
   "figure": "reader",
   "motion": "manual",
@@ -61,6 +63,7 @@ node scripts/build.mjs my-world.json
   "profile": {
     "name": {"zh":"小林","en":"Lin"},
     "role": {"zh":"口述史与独立出版","en":"Oral history and publishing"},
+    "skills": {"zh":"口述访谈 · 转写 · 编辑","en":"Oral history interviews · Transcription · Editing"},
     "bio": {"zh":"我把长辈讲的家乡故事装订成小书。","en":"I bind family stories into little books."}
   },
   "works": [{
@@ -81,13 +84,14 @@ node scripts/build.mjs my-world.json
 | --- | --- |
 | `languages`、`first` | `zh`、`en`、`both`。双语时用 `first` 设默认语言，可给申请人链接加 `?lang=en`。缺译时显示原文。 |
 | `theme`、`accent` | [十个风格与自由创作方向](docs/DESIGN.md)。可选 `accent` 形如 `#eb6037`。 |
-| `hero`、`motion` | `world`、`photo`、`simple`。照片需有肖像。动效选 `full`、`manual` 或 `still`。 |
-| `figure` | `traveler` 旅行者和猫，`reader` 读者和狗，`landscape` 只看景色。 |
-| `scene` | `town` 电车、`forest` 林地、`mill` 风车、`stars` 天文台、`beacon` 灯塔。无经历时用顶层设置，否则默认显示最后一站。 |
-| `profile` | 仅 `name` 必填。可选 `role`、`bio`、`about`。公开 `email`、个人链接 `link`、简历外链 `cv` 都要明确获准。不提供 `cv` 则由网页生成可打印简历。 |
+| `hero` | `room` 工作室、`orbit` 星轨、`tape` 随身听、`world` 小岛、`photo` 照片、`simple` 纯文字。旧文件省略时沿用小岛。照片需有肖像。 |
+| `motion` | `full` 轻快、`manual` 手动开启、`still` 静帧。随身听的声音另由读者主动开启。 |
+| `figure` | 只用于小岛。`traveler` 旅行者和猫，`reader` 读者和狗，`landscape` 只看景色。 |
+| `scene` | `town` 电车、`forest` 林地、`mill` 风车、`stars` 天文台、`beacon` 灯塔。在小岛里决定场景，在星轨里决定行星配色。无经历时用顶层设置，否则默认显示最后一站。 |
+| `profile` | 仅 `name` 必填。可选 `role`、`bio`、`about` 和 `skills`。把获准公开的研究方向或方法用 ` · ` 分开，填进 `skills`，每种语言最多 480 个字符。公开 `email`、个人链接 `link`、简历外链 `cv` 都要明确获准。不提供 `cv` 则由网页生成可打印简历。 |
 | `works[]` | 标题 `title` 必填，其他可选 `year`、`intro`、`role`、`detail`、`link`。分类 `kind` 选 `project`、`product`、`research` 或 `writing`。封面 `art` 选 `tape`、`phone`、`book`、`shapes`、`none`。 |
 | `journey[]` | 从早到晚，每项填 `year`、`title`，可选 `place`、`note`、`scene`。可以重复年份，最多 30 段。 |
-| 图片 | 用编辑器选择本地图片生成 `profile.portrait` 和 `works[].image`。不把外部图片 URL、脚本或 HTML 写进资料。 |
+| 图片 | 用编辑器选择本地图片生成 `profile.portrait` 和 `works[].image`。工作室将首张自选作品图挂在墙上。向用户确认图片使用权和公开范围。不把外部图片 URL、脚本或 HTML 写进资料。 |
 | 国内备案 | 按实际情况在编辑器「导出网站」中填写 `filing` 和 `police`，不要编造备案号。 |
 
 **写作标准**　用「我做了什么 → 做过哪一次取舍 → 结果或反思」写作品。多人项目说清本人贡献，区分原型、上线产品和研究结论。没有真实数据就讲清过程。只有公开 HTTPS 链接能写进链接字段。所有文字可中英分开润色，尊重原意。

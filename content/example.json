@@ -6,7 +6,7 @@
   "scene": "beacon",
   "figure": "traveler",
   "motion": "full",
-  "hero": "world",
+  "hero": "room",
   "indexable": false,
   "profile": {
     "name": {"zh":"林夏","en":"Xia Lin"},
@@ -14,6 +14,10 @@
     "bio": {
       "zh":"我带着录音笔走过城市和海岛，\n把沿途听见的声音做成可以互动的作品。",
       "en":"I walk through cities and islands with a recorder, turning the sounds I hear into things you can play with."
+    },
+    "skills": {
+      "zh":"田野录音 · 声音地图 · 交互原型 · 无障碍设计",
+      "en":"Field recording · Sound mapping · Prototyping · Accessible design"
     },
     "about": {
       "zh":"小时候，我靠楼梯间的脚步声分辨是谁回家。后来学了设计，还是喜欢先闭上眼睛听一会儿。\n\n我关注公共空间里容易被忽略的声音，喜欢和当地居民一起散步、画地图，再把这些细小的观察做成可以带走的故事。",

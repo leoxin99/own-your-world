@@ -14,15 +14,42 @@
     const digest = await crypto.subtle.digest('SHA-256', data)
     return "'sha256-" + b64(new Uint8Array(digest)) + "'"
   }
-  const sectionKeys = ['base', 'media', 'runtime', 'engine', 'license', 'studio', 'studioCss']
+  const sectionKeys = [
+    'base',
+    'media',
+    'runtime',
+    'spaces',
+    'spaceCss',
+    'audio',
+    'portfolio',
+    'engine',
+    'kit',
+    'spaceStage',
+    'room',
+    'orbit',
+    'tape',
+    'islands',
+    'license',
+    'studio',
+    'studioCss'
+  ]
   function readAssets(doc) {
     const assets = {}
     for (const id of sectionKeys) assets[id] = doc.getElementById('asset-' + id)?.textContent || ''
     return assets
   }
   function mediaFor(d, css, demo) {
-    if (d.hero !== 'world') return ''
     if (demo) return css
+    if (OYW.immersive(d.hero))
+      return css
+        .split('\n')
+        .filter(
+          (line) =>
+            line.startsWith('[data-still="' + d.hero + '"') ||
+            (d.hero === 'room' && line.startsWith('[data-still="room-'))
+        )
+        .join('\n')
+    if (d.hero !== 'world') return ''
     const places = new Set(d.journey.map((s) => s.scene))
     if (!places.size) places.add(d.scene)
     return css
@@ -44,7 +71,24 @@
     )
     const styles = { base: assets.base, media: mediaFor(d, assets.media, demo) }
     const scripts = { runtime: assets.runtime }
-    if (d.hero === 'world' && d.motion !== 'still') scripts.engine = assets.engine
+    const space = demo || OYW.immersive(d.hero)
+    const islands = demo || d.hero === 'world'
+    const play = demo || d.motion !== 'still'
+    if (space) {
+      styles.spaceCss = assets.spaceCss
+      scripts.spaces = assets.spaces
+      if (demo || d.hero === 'tape') scripts.audio = assets.audio
+    }
+    if (play && (space || islands)) {
+      scripts.engine = assets.engine
+      if (demo || d.hero !== 'orbit') scripts.kit = assets.kit
+      if (space) {
+        scripts.spaceStage = assets.spaceStage
+        for (const key of ['room', 'orbit', 'tape']) if (demo || d.hero === key) scripts[key] = assets[key]
+      }
+    }
+    scripts.portfolio = assets.portfolio
+    if (play && islands) scripts.islands = assets.islands
     if (demo) {
       scripts.studio = assets.studio
       styles.studioCss = assets.studioCss
@@ -81,10 +125,10 @@
 <meta name="robots" content="${d.indexable ? 'index,follow' : 'noindex,nofollow'}">
 <title>${title}${demo ? ' · Own Your World' : ''}</title>
 <meta name="description" content="${escape(choose(d.profile.bio, d.first))}">
-<meta name="theme-color" content="${OYW.themes[d.theme][5]}">
+<meta name="theme-color" content="${OYW.themeFor(d)[5]}">
 <link rel="icon" href="${favicon}">
 ${styleTags}
-<noscript><style>.header-actions,.tools,.track,.visit,.filters,.site button[data-action],.foot-link,.work h3 button {display:none!important}.work h3{margin-top:.4em}.work details{margin-top:1em}.work summary{cursor:pointer;color:var(--accentText)}.work details p{white-space:pre-line}</style></noscript>
+<noscript><style>.header-actions,.switch-world,.enter-studio,.space-tools,.hotspot,.related-piece,.year-orbit,.track-list,.track-heading,.deck-controls,.orbit-step,.room-back,.spot-tips,.album-link,.tools,.track,.visit,.filters,.site button[data-action],.foot-link,.work h3 button {display:none!important}.work h3{margin-top:.4em}.work details{margin-top:1em}.work summary{cursor:pointer;color:var(--accentText)}.work details p{white-space:pre-line}</style></noscript>
 </head>
 <body>
 <div id="portfolio">${page(d, d.first, demo)}</div>

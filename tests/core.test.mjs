@@ -151,8 +151,8 @@ test('The committed demo is reproducible from the example source', async () => {
       .update(await read('index.html'))
       .digest('hex')
   )
-  assert.equal(html.match(/url\("data:image\/webp/g).length, 15)
-  assert.ok(Buffer.byteLength(html) < 3500000)
+  assert.equal(html.match(/url\("data:image\/webp/g).length, 21)
+  assert.ok(Buffer.byteLength(html) < 4500000)
 })
 test('A one-message example can be built as documented, without leaking the demo', async () => {
   const guide = await read('START_HERE.md')

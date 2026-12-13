@@ -802,3 +802,35 @@ input[type='color']::-webkit-color-swatch {
   white-space: normal;
   line-height: 1.2;
 }
+
+.ed-covers .ed-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#editor .ed-covers .ed-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 3px;
+}
+@media (max-width: 380px) {
+  #editor .ed-covers .ed-switch button {
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+body:not(.comparing):is(.editing, :has(.resume-editor:not([hidden]))) .switch-world {
+  display: none;
+}
+body.comparing #portfolio {
+  padding-bottom: 76px;
+}
+@media print {
+  .resume-editor,
+  .editor-notice {
+    display: none !important;
+  }
+}

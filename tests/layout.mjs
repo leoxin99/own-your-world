@@ -26,7 +26,7 @@ async function measure(name) {
     const errors = []
     const els = [
       ...document.querySelectorAll(
-        '.header,.hero,.section,h1,.intro,.trip-title,.moment,#editor,.ed-body,.ed-theme,.ed-places,.ed-field,.ed-tabs,.ed-switch,.ed-footer,.ed-top,.ed-row'
+        '.header,.hero,.section,.exhibit,.album-header,.track-name,.space-links,.room-panel,.track-entry,.space-bio,.orbit-step,.orbit-calendar,h1,.intro,.trip-title,.moment,#editor,.ed-body,.ed-theme,.ed-places,.ed-field,.ed-tabs,.ed-switch,.ed-footer,.ed-top,.ed-row'
       )
     ]
     for (const e of els) {
@@ -36,8 +36,9 @@ async function measure(name) {
     }
     if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow')
     const name = document.querySelector('h1')?.getBoundingClientRect()
-    const role = document.querySelector('.role')?.getBoundingClientRect()
-    if (name && role && name.bottom > role.top) errors.push('title collision')
+    const role = document.querySelector('.role,.space-role')?.getBoundingClientRect()
+    if (name && role && name.width && name.right > role.left + 2 && name.bottom > role.top + 1)
+      errors.push('title collision')
     return errors
   })
   if (problems.length) issues.push([name, problems])
@@ -46,50 +47,63 @@ try {
   await page.goto(url)
   await audit('portfolio')
   const styles = await page.evaluate(() => Object.keys(OYW.themes))
+  const heroes = ['room', 'orbit', 'tape', 'world']
+  for (const hero of heroes.slice(1)) {
+    await page.evaluate((hero) => OYW.site.redraw({ ...OYW.site.original, hero }, 'zh', true), hero)
+    await audit(hero)
+  }
   const widths = [320, 375, 430, 620, 761, 900, 1024, 1150, 1366, 1700]
   for (const width of widths) {
     await page.setViewportSize({ width, height: 865 })
     for (const lang of ['zh', 'en']) {
-      for (const theme of styles) {
-        await page.evaluate(
-          ({ theme, lang }) => {
-            const d = structuredClone(OYW.site.original)
-            d.theme = theme
-            OYW.site.redraw(d, lang, true)
-          },
-          { theme, lang }
-        )
-        await measure([width, theme, lang])
-        if (process.env.SAMPLES && lang === 'zh' && [375, 1366].includes(width))
-          await page.screenshot({ path: 'test-results/' + theme + '-' + width + '.png' })
-      }
+      for (const hero of heroes)
+        for (const theme of styles) {
+          await page.evaluate(
+            ({ theme, lang, hero }) => {
+              const d = structuredClone(OYW.site.original)
+              d.theme = theme
+              d.hero = hero
+              OYW.site.redraw(d, lang, true)
+            },
+            { theme, lang, hero }
+          )
+          await measure([hero, width, theme, lang])
+          if (process.env.SAMPLES && lang === 'zh' && [375, 1366].includes(width))
+            await page.screenshot({ path: 'test-results/' + hero + '-' + theme + '-' + width + '.png' })
+        }
     }
   }
-  console.log('Checked', widths.length * styles.length * 2, 'portfolio layouts')
+  console.log('Checked', widths.length * styles.length * 2 * heroes.length, 'portfolio layouts')
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 840 })
     for (const lang of ['zh', 'en']) {
-      await page.evaluate((lang) => {
-        const d = structuredClone(OYW.site.original)
-        d.profile.name = { zh: '欧阳晓雨', en: 'Alexandra Blanchard Duclos' }
-        d.profile.email = 'a.very.long.public.email.for.portfolios@example.org'
-        d.journey = Array.from({ length: 30 }, (_, i) => ({
-          year: String(1997 + i) + ' – ' + String(1998 + i),
-          place: 'Southern Oxfordshire',
-          title: 'Travelling archive for field recordings and memories of public spaces',
-          scene: 'mill'
-        }))
-        d.works[0].title = 'Community-based storytelling for multigenerational audiences'
-        d.works[0].kind = 'research'
-        d.works.push({ kind: 'project', title: 'Open educational resources', year: '2026', art: 'none' })
-        OYW.site.redraw(OYW.check(d), lang, false)
-      }, lang)
-      await measure(['long profile', width, lang])
-      if (process.env.SAMPLES && lang === 'zh' && [390, 1440].includes(width))
-        await page.screenshot({ path: 'test-results/long-' + width + '.png' })
+      for (const hero of heroes) {
+        await page.evaluate(
+          ({ lang, hero }) => {
+            const d = structuredClone(OYW.site.original)
+            d.hero = hero
+            d.profile.name = { zh: '欧阳晓雨', en: 'Alexandra Blanchard Duclos' }
+            d.profile.email = 'a.very.long.public.email.for.portfolios@example.org'
+            d.journey = Array.from({ length: 30 }, (_, i) => ({
+              year: String(1997 + i) + ' – ' + String(1998 + i),
+              place: 'Southern Oxfordshire',
+              title: 'Travelling archive for field recordings and memories of public spaces',
+              scene: 'mill'
+            }))
+            d.works[0].title = 'Community-based storytelling for multigenerational audiences'
+            d.works[0].kind = 'research'
+            d.works.push({ kind: 'project', title: 'Open educational resources', year: '2026', art: 'none' })
+            OYW.site.redraw(OYW.check(d), lang, false)
+          },
+          { lang, hero }
+        )
+        await measure(['long profile', hero, width, lang])
+        if (process.env.SAMPLES && lang === 'zh' && [390, 1440].includes(width))
+          await page.screenshot({ path: 'test-results/long-' + hero + '-' + width + '.png' })
+      }
     }
   }
-  console.log('Checked 10 long profiles with 30 stops')
+  console.log('Checked 40 long profiles with 30 stops')
   for (const lang of ['zh', 'en']) {
     await page.evaluate((lang) => OYW.site.redraw(OYW.site.original, lang, true), lang)
     await page.locator('.make').click()
@@ -103,8 +117,8 @@ try {
     }
     await page.locator('[data-edit=close]').click()
   }
-  console.log('Checked 30 studio layouts and four WCAG A/AA states')
-  if (issues.length) console.error('Issues', issues.length, JSON.stringify(issues.slice(0, 15)))
+  console.log('Checked 30 studio layouts and seven WCAG A/AA states')
+  if (issues.length) console.error('Issues', issues.length, JSON.stringify(issues.slice(0, 16)))
   assert.equal(issues.length, 0)
 } finally {
   await browser.close()

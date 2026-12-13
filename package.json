@@ -1,7 +1,7 @@
 {
   "name": "own-your-world",
-  "version": "0.1.0",
-  "description": "Build a bilingual portfolio around a miniature world. Works offline.",
+  "version": "0.2.0",
+  "description": "Build a bilingual portfolio as a 3D studio, orbital timeline, tape deck or miniature islands. Works offline.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "demo": "node scripts/build.mjs --demo",
     "vendor": "node scripts/vendor.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/layout.mjs && node tests/live.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/layout.mjs && node tests/live.mjs && node tests/spaces.mjs && node tests/spaces-live.mjs",
     "posters": "node scripts/posters.mjs",
     "check": "npm run demo && npm test && npm run test:browser",
     "format": "prettier --write \"src/**/*.js\" \"src/**/*.css\" \"scripts/*.mjs\" \"tests/*.mjs\"",

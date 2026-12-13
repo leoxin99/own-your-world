@@ -14,7 +14,7 @@ const browser = await chromium.launch({
 // The managed Chromium build disallows file:// navigation. Fulfil exactly
 // the entry document from disk in an offline context, never its dependencies.
 const file = (f) => 'https://oyw.test/' + f
-const start = file('index.html')
+const start = file('index.html') + '?world=island'
 const output = 'test-results'
 await mkdir(output, { recursive: true })
 const requests = [],

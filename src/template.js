@@ -8,7 +8,7 @@
       ? ext(profile.cv, (cn ? '查看简历' : 'View CV') + icon('out', 16))
       : `<button class="text-link" data-action="cv">${cn ? '查看简历' : 'View CV'}${icon('out', 16)}</button>`
   function palette(data) {
-    const [, , , , layout, bg, ink, raw] = themes[data.theme]
+    const [, , , , layout, bg, ink, raw] = OYW.themeFor(data)
     const accent = data.accent || raw
     const rgb = (paint) => [1, 3, 5].map((i) => parseInt(paint.slice(i, i + 2), 16))
     const luminance = (r, g, b) =>
@@ -137,7 +137,7 @@
     return `<div class="cv-content">
       <h2 class="dialog-title">${e(t(p.name))}</h2>
       <strong>${e(t(p.role))}</strong>
-      ${tag(t(p.bio))}${tag(p.email)}${ext(p.link, e(p.link))}
+      ${tag(t(p.bio))}${t(p.skills) ? `<h3 class="cv-group">${cn ? '研究与技能' : 'Fields & skills'}</h3>${tag(t(p.skills))}` : ''}${tag(p.email)}${ext(p.link, e(p.link))}
       ${
         d.journey.length
           ? `<h3 class="cv-group">${cn ? '我的经历' : 'Experience'}</h3>${[...d.journey]
@@ -149,7 +149,7 @@
       ${d.works.length ? `<h3 class="cv-group">${cn ? '精选作品' : 'Selected work'}</h3>${d.works.map((w) => row(w.year, [t(w.title), t(w.role)].filter(Boolean).join(' · '), t(w.intro)) + ext(w.link, e(w.link))).join('')}` : ''}
       </div>`
   }
-  function page(d, lang, demo = false, current = d.journey.length - 1) {
+  function page(d, lang, demo = false, current = d.journey.length - 1, compare = false) {
     const p = d.profile,
       cn = lang === 'zh',
       t = (v) => choose(v, lang)
@@ -162,7 +162,8 @@
       hasStory = !!d.journey.length
     const hasWorld = d.hero === 'world',
       minimal = d.hero === 'simple' || (d.hero === 'photo' && !p.portrait)
-    const hasAbout = !!(t(p.about) || p.email || p.link || p.portrait || p.cv)
+    const special = OYW.immersive(d.hero)
+    const hasAbout = !!(t(p.skills) || t(p.about) || p.email || p.link || p.portrait || p.cv)
     const nav = [
       ['home', cn ? (hasWorld ? '我的世界' : '主页') : hasWorld ? 'My world' : 'Home'],
       hasWork && ['work', cn ? '作品' : 'Work'],
@@ -183,19 +184,35 @@
             )
             .join('')}</div>`
     const visual = palette(d)
-    return `<div id="site" class="site layout-${visual.layout}${visual.dark ? ' dark' : ''}${minimal ? ' minimal' : ''}" lang="${cn ? 'zh-CN' : 'en'}" data-theme="${d.theme}" data-figure="${d.figure}" data-motion="${d.motion}" style="${visual.style}">
+    const picker = (demo || compare) && (special || hasWorld)
+    const pickerHTML = picker
+      ? `<div class="switch-world" role="group" aria-label="${compare ? (cn ? '用相同内容比较首页' : 'Compare covers with the same content') : cn ? '切换示例网站' : 'Switch example portfolio'}">${Object.entries(
+          OYW.spaces
+        )
+          .map(
+            ([id, s]) =>
+              `<button data-world="${s[2]}" aria-pressed="${d.hero === id}">${icon(s[2], 17)}<span>${word(s, lang)}</span></button>`
+          )
+          .join('')}</div>`
+      : ''
+    const space = special ? OYW.spaceIntro(d, lang, current) : ''
+    return `<div id="site" data-hero="${d.hero}" class="site${special ? ' in-space' : ''}${picker ? ' demo-picker' : ''} layout-${visual.layout}${visual.dark ? ' dark' : ''}${minimal ? ' minimal' : ''}" lang="${cn ? 'zh-CN' : 'en'}" data-theme="${d.theme}" data-figure="${d.figure}" data-motion="${d.motion}" style="${visual.style}">
       <a class="skip" href="#main">${cn ? '跳到正文' : 'Skip to content'}</a>
       <header id="home" class="container header">
-        <a href="#home" class="brand">${stamp}<span>${e(markName)}</span></a>
+        <a href="#home" class="brand">${special ? OYW.spaceIcon(d.hero) : stamp}<span>${e(markName)}</span></a>
+        ${pickerHTML}
         ${nav.length > 1 ? `<nav id="site-nav" aria-label="${cn ? '主导航' : 'Main navigation'}">${nav.map(([id, label], i) => `<a href="#${id}" ${i === 0 ? 'aria-current="location"' : ''}>${label}</a>`).join('')}</nav>` : ''}
         <div class="header-actions">
           ${d.languages === 'both' ? `<button class="lang" data-action="lang" aria-label="${cn ? 'Switch to English' : '切换至中文'}">${icon('globe', 17)}${cn ? 'EN' : '中文'}</button>` : ''}
-          ${demo ? `<button class="make" data-action="editor">${icon('spark', 17)}<span>${cn ? '制作我的网站' : 'Make yours'}</span></button>` : ''}
+          ${compare ? `<button class="make" data-action="editor">${icon('back', 17)}<span>${cn ? '取消比较' : 'Cancel'}</span></button>` : demo ? `<button class="make" data-action="editor">${icon('spark', 17)}<span>${cn ? '制作我的网站' : 'Make yours'}</span></button>` : ''}
           ${nav.length > 1 ? action('menu', 'menu', cn ? '菜单' : 'Menu', 'menu-control', 'aria-controls="site-nav" aria-expanded="false"') : ''}
         </div>
       </header>
       <main id="main" class="container">
-        <section class="hero" aria-label="${cn ? '个人介绍' : 'Introduction'}">
+        ${
+          special
+            ? space
+            : `<section class="hero" aria-label="${cn ? '个人介绍' : 'Introduction'}">
           <div class="intro">
             <p class="hello">${rays}${cn ? '你好，我是' : 'Hello, I’m'}</p>
             <h1 class="${name.length > (cn ? 3 : 12) ? 'long-name' : ''}"><span>${e(name)}</span>
@@ -207,7 +224,8 @@
             </div>
           </div>
           ${hasWorld ? world(d, lang, current) : !minimal ? `<div class="portrait"><img src="${p.portrait}" alt="${e(name)}"></div>` : ''}
-        </section>
+        </section>`
+        }
         ${
           hasWork
             ? `<section class="section" id="work">
@@ -239,7 +257,7 @@
           ${sectionHead(cn ? '关于我' : 'About me', cn ? 'About me' : '')}
           <div class="about-inner">
             ${p.portrait && d.hero !== 'photo' ? `<img src="${p.portrait}" alt="${e(name)}" class="profile-photo" loading="lazy">` : ''}
-            <div>${tag(t(p.about))}<div class="about-links">
+            <div>${t(p.skills) ? `<div class="skills" id="skills"><h3>${cn ? '研究与技能' : 'Fields & skills'}</h3>${tag(t(p.skills))}</div>` : ''}${tag(t(p.about))}<div class="about-links">
               ${p.email ? `<a class="text-link" href="mailto:${e(p.email)}">${icon('mail', 18)}${e(p.email)}</a>` : ''}
               ${ext(p.link, (cn ? '个人链接' : 'Elsewhere') + icon('out', 16))}
               ${cvAction(p, cn)}
@@ -256,8 +274,9 @@
         <a href="#home">${cn ? '回到顶部' : 'Back to top'}${icon('up', 15)}</a>
       </footer>
       <dialog id="details" aria-labelledby="dialog-heading"></dialog>
+      ${d.hero === 'room' ? `<dialog id="walk" aria-label="${cn ? '室内参观' : 'Inside the studio'}"></dialog>` : ''}
       <dialog id="expanded" aria-label="${cn ? '放大我的世界' : 'Explore my world'}"></dialog>
     </div>`
   }
-  Object.assign(OYW, { palette, action, tag, ext, page, storyCaption, resume, cover })
+  Object.assign(OYW, { palette, action, tag, ext, cvAction, page, storyCaption, resume, cover })
 })()
